@@ -1,5 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>لوحة الأستاذ - حمدين الموافي</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="./manifest-teacher.json">
 <link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#080c14"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#f6efdc;--cd:#fffaf0;--tx:#2a2015;--mu:#6b5c45;--gd:#b8861b;--ok:#1f8f5a;--bd:#c93d3a;--ln:#e4dcc6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -642,7 +643,17 @@ button:active,.b:active{transform:scale(.965)}
   .nb{backdrop-filter:none;-webkit-backdrop-filter:none;background:#080c14f2}
 }
 
-</style></head><body><div class="w" id="app"></div>
+</style>
+<style>
+/* ---------- 6. share icon at the top of the teacher panel header ---------- */
+.hb2row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.shbtn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:38px;height:38px;padding:0;margin:0;
+  border-radius:12px;background:#141d2f;color:#f2b632;border:1px solid #ffffff2e;cursor:pointer;line-height:1}
+.shbtn svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shbtn:hover{background:#1a2740;border-color:#36507a}
+.shbtn:active{transform:scale(.95)}
+</style>
+</head><body><div class="w" id="app"></div>
 <script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),$=i=>document.getElementById(i),v=i=>$(i).value.trim(),lk=u=>/^https:\/\//.test(u)?esc(u):'';
 const T={ar:{hi:'أهلاً يا',ask:'اكتب اسمك عشان نبدأ',go:'ابدأ',g:['','الصف الأول الإعدادي','الصف الثاني الإعدادي','الصف الثالث الإعدادي'],yrs:'سنة خبرة',sch:'المواعيد',none:'لسه مفيش',mats:'مذكرات وشروحات',ex:'الامتحانات',min:'دقيقة',st:'ابدأ الامتحان',sub:'تسليم',sc:'درجتك',ok:'إجابتك صحيحة',bad:'إجابتك غلط، الصح:',bk:'رجوع',tf:['صح','غلط'],nw:'أخبار ومراجعات',cn:'تواصل معنا',ad:'العنوان',left:'الوقت'},
@@ -688,6 +699,15 @@ function pick(i,j){ans[i]=j;const y=scrollY;draw();scrollTo(0,y)}
 async function fin(){if(!ex||res)return;clearInterval(tm);const score=ex.qs.filter((q,i)=>ok(q,ans[i])).length;res={score,total:ex.qs.length};const r={id:Date.now()+'',sid:SID,name,exam:ex.title,grade:ex.grade,score,total:res.total,at:new Date().toLocaleString('en-GB')};R.push(r);LS.s('results',R);if(db){try{await db.doc('results/'+r.id).set(r)}catch(e){}}draw()}
 function login(){return `<div class="c" style="text-align:center"><img class="lgx" src="${LG}" alt=""><h2>🔒 لوحة الأستاذ</h2><input id="pw" type="password" placeholder="كلمة السر"><button onclick="if(v('pw')==PW){adm=true;draw()}else alert2()">دخول</button><p id="er" class="mu"></p></div>`}
 const alert2=()=>$('er').textContent='كلمة السر غلط';
+/* ---------- 4. مشاركة التطبيق والامتحانات ---------- */
+const shareLink=()=>{try{return location.origin+location.pathname.replace(/teacher\.html?$/i,'index.html')}catch(e){return location.href}};
+let shrT=0;
+const shareToast=t=>{try{let el=$('ibtoast');if(!el){el=document.createElement('div');el.id='ibtoast';document.body.appendChild(el)}el.textContent=t;el.className='on';clearTimeout(shrT);shrT=setTimeout(()=>{el.className=''},4500)}catch(e){}};
+const shareCopyOld=t=>{try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='-2000px';document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);shareToast('تم نسخ النص ✓ — الصقه في واتساب')}catch(e){shareToast(t)}};
+const shareCopy=t=>{try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>shareToast('تم نسخ النص ✓ — الصقه في واتساب'),()=>shareCopyOld(t));return}}catch(e){}shareCopyOld(t)};
+const shareSend=t=>{try{if(navigator.share){navigator.share({text:t}).catch(err=>{if(err&&err.name==='AbortError')return;shareCopy(t)});return}}catch(e){}shareCopy(t)};
+function shareApp(){shareSend('تطبيق الأستاذ حمدين الموافي — '+shareLink())}
+function shareExam(id){const e=S.exams.find(x=>x.id==id);shareSend('امتحان: '+(e?e.title:'')+' — افتح التطبيق من هنا: '+shareLink())}
 const fld=(i,l,x,ta)=>`<div class="${ta?'fw':''}"><label>${l}</label>${ta?`<textarea id="${i}" rows="4">${esc(x)}</textarea>`:`<input id="${i}" value="${esc(x)}">`}</div>`;
 var tab=0,eid=null,mx=null,qi=-1,mi=-1,si=-1;const msg=x=>{const m=$('tmsg');if(m)m.textContent=x};
 const nz=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
@@ -703,11 +723,11 @@ if(tab==1)b=`<div class="c f"><h3>${eid?'تعديل الامتحان':'امتح�
 <div class="fw" id="w_mcq">${fld('qo','الاختيارات (سطر لكل اختيار)',(Q.o||[]).join('\n'),1)}${fld('qa_n','رقم الاختيار الصحيح (1، 2، 3...)',Q.t=='mcq'?Q.a+1:'')}</div>
 <div class="fw" id="w_es">${fld('qm','الإجابة النموذجية (بتظهر للطالب لو غلط)',Q.m||'',1)}${fld('qk','كلمات مفتاحية للتصحيح التلقائي (بينها فاصلة)',Q.k||'')}</div>
 <button onclick="saveQ()">حفظ السؤال</button>${cx(qi,'qi=-1;draw()')}</div>
-<div class="c"><h3>الامتحانات</h3>${S.exams.map(e=>`<div><b>${esc(e.title)}</b> · ${T.ar.g[e.grade]} · ${e.min} د · ${e.qs.length} سؤال · ${e.open?'مفتوح':'مقفول'}<br><button onclick="eid='${e.id}';draw()">تعديل</button><button class="s" onclick="mx=mx=='${e.id}'?null:'${e.id}';qi=-1;draw()">الأسئلة</button><button class="s" onclick="tgl('${e.id}')">${e.open?'قفل':'فتح'}</button><button class="s" onclick="delE('${e.id}')">حذف</button>${mx==e.id?e.qs.map((q,i)=>`<p class="mu">${i+1}. [${{tf:'صح/غلط',mcq:'اختياري',essay:'مقالي'}[q.t]}] ${esc(q.q)} <button class="s" onclick="qi=${i};draw()">تعديل</button><button class="s" onclick="delQ(${i})">حذف</button></p>`).join(''):''}</div><hr>`).join('')||'<p class="mu">لسه مفيش</p>'}</div>`;
+<div class="c"><h3>الامتحانات</h3>${S.exams.map(e=>`<div><b>${esc(e.title)}</b> · ${T.ar.g[e.grade]} · ${e.min} د · ${e.qs.length} سؤال · ${e.open?'مفتوح':'مقفول'}<br><button onclick="eid='${e.id}';draw()">تعديل</button><button class="s" onclick="mx=mx=='${e.id}'?null:'${e.id}';qi=-1;draw()">الأسئلة</button><button class="s" onclick="tgl('${e.id}')">${e.open?'قفل':'فتح'}</button><button class="s" onclick="shareExam('${e.id}')">📤 مشاركة</button><button class="s" onclick="delE('${e.id}')">حذف</button>${mx==e.id?e.qs.map((q,i)=>`<p class="mu">${i+1}. [${{tf:'صح/غلط',mcq:'اختياري',essay:'مقالي'}[q.t]}] ${esc(q.q)} <button class="s" onclick="qi=${i};draw()">تعديل</button><button class="s" onclick="delQ(${i})">حذف</button></p>`).join(''):''}</div><hr>`).join('')||'<p class="mu">لسه مفيش</p>'}</div>`;
 if(tab==2)b=`<div class="c"><h3>${mi>=0?'تعديل':'إضافة'} مذكرة / فيديو</h3>${fld('mt','العنوان',M.title||'')}${fld('mu','الرابط (https)',M.url||'')}<select id="mg">${gs(M.grade)}</select><select id="mk"><option value="pdf">مذكرة PDF</option><option value="vid" ${M.k=='vid'?'selected':''}>فيديو</option></select><button onclick="saveM()">حفظ</button>${cx(mi,'mi=-1;draw()')}</div><div class="c">${S.mats.map((m,i)=>`<p>${esc(m.title)} · ${T.ar.g[m.grade]} <button onclick="mi=${i};draw()">تعديل</button><button class="s" onclick="S.mats.splice(${i},1);save('mats',S.mats);draw()">حذف</button></p>`).join('')||'<p class="mu">لسه مفيش</p>'}</div>`;
 if(tab==3)b=`<div class="c"><h3>${si>=0?'تعديل':'إضافة'} قسم في الصفحة الرئيسية</h3>${fld('ct','عنوان القسم',C.t||'')}${fld('cx','المحتوى',C.x||'',1)}<button onclick="saveC()">حفظ</button>${cx(si,'si=-1;draw()')}</div><div class="c">${(s.secs||[]).map((x,i)=>`<p>${esc(x.t)} <button onclick="si=${i};draw()">تعديل</button><button class="s" onclick="S.site.secs.splice(${i},1);save('site',S.site);draw()">حذف</button></p>`).join('')||'<p class="mu">لسه مفيش</p>'}</div>`;
 if(tab==4)b=`<div class="g st"><div class="c"><h2>${R.length}</h2>نتيجة</div><div class="c"><h2>${R.length?Math.round(R.reduce((a,r)=>a+r.score/r.total,0)/R.length*100):0}%</h2>المتوسط</div><div class="c"><h2>${new Set(R.map(r=>r.name)).size}</h2>طالب</div></div><div class="c"><div class="sc"><table><tr><th>الطالب</th><th>الامتحان</th><th>الدرجة</th><th>الوقت</th></tr>${R.slice().reverse().map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.exam)}</td><td>${r.score}/${r.total}</td><td>${esc(r.at)}</td></tr>`).join('')}</table></div></div>`;
-return `<div class="hb2"><div><h2><img class="mini" style="width:40px;height:40px" src="${LG}" alt="">⚙️ لوحة تحكم ${esc(s.name)}</h2><small>${S.exams.length} امتحان · ${S.mats.length} مذكرة · ${R.length} نتيجة</small></div><div><button class="s2" onclick="location.hash='#student'">معاينة موقع الطالب</button><button class="cta" onclick="adm=false;draw()">خروج</button></div></div><div class="pills">${TB.map((x,i)=>`<button class="${tab==i?'on':''}" onclick="tab=${i};draw()">${x}</button>`).join('')}</div><p id="tmsg" class="mu"></p>${b}`}
+return `<div class="hb2"><div><div class="hb2row"><h2><img class="mini" style="width:40px;height:40px" src="${LG}" alt="">⚙️ لوحة تحكم ${esc(s.name)}</h2><button type="button" class="shbtn" onclick="shareApp()" title="مشاركة التطبيق" aria-label="مشاركة التطبيق"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div><small>${S.exams.length} امتحان · ${S.mats.length} مذكرة · ${R.length} نتيجة</small></div><div><button class="s2" onclick="location.hash='#student'">معاينة موقع الطالب</button><button class="cta" onclick="adm=false;draw()">خروج</button></div></div><div class="pills">${TB.map((x,i)=>`<button class="${tab==i?'on':''}" onclick="tab=${i};draw()">${x}</button>`).join('')}</div><p id="tmsg" class="mu"></p>${b}`}
 async function saveS(){const s=S.site;s.name=v('n');s.nameEn=v('ne');s.subj=v('sj');s.exp=v('ex_');s.full=v('fu');s.edu=v('ed');s.eduEn=v('edE');s.post=v('po');s.postEn=v('poE');s.work=v('wk');s.workEn=v('wkE');s.bio=v('bi');s.bioEn=v('be');s.phone=v('ph');s.addr=v('ad');s.map=v('mp');Object.keys(s.links).forEach(k=>s.links[k]=v('l_'+k));[1,2,3].forEach(g=>s.sched[g]=v('sc'+g));s.news=v('nw');await save("site",s);draw()}
 const sv=()=>{save('exams',S.exams);draw();msg('تم الحفظ ✓')};
 function saveE(){if(!v('et'))return msg('اكتب العنوان');const d={title:v('et'),grade:+v('eg'),min:+v('em')||20};if(eid){Object.assign(S.exams.find(x=>x.id==eid),d);eid=null}else{const id=Date.now()+'';S.exams.push({id,...d,open:true,qs:[]});mx=id}sv()}
@@ -1529,7 +1549,7 @@ window.DBX={refresh:function(){if(!dbOn())return;DB.exSig='';lastRes=0;refreshEx
       function paint(){
         try{
           if(isInstalled()){hide();return}
-          var host=d.querySelector('#app .hero .chips');
+          var host=d.querySelector('#app .hero .chips')||d.querySelector('#app .hb2 > div:nth-child(2)')||d.querySelector('#app .c');
           if(!host){hide();return}
           if(btn&&btn.parentNode===host)return;
           hide();
