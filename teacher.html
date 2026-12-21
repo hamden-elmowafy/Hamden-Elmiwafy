@@ -786,7 +786,7 @@ if(tab==1)b=`<div class="c f"><h3>${eid?'تعديل الامتحان':'امتح�
 <div class="c"><h3>الامتحانات</h3>${S.exams.map(e=>`<div><b>${esc(e.title)}</b> · ${T.ar.g[e.grade]} · ${e.min} د · ${e.qs.length} سؤال · ${e.open?'مفتوح':'مقفول'} · ${e.retake?'الإعادة مسموحة':'الإعادة مقفولة'}<br><button onclick="eid='${e.id}';draw()">تعديل</button><button class="s" onclick="mx=mx=='${e.id}'?null:'${e.id}';qi=-1;draw()">الأسئلة</button><button class="s" onclick="tgl('${e.id}')">${e.open?'قفل':'فتح'}</button><button class="s" onclick="tglR('${e.id}')" title="السماح للطالب يدخل الامتحان تاني" style="${e.retake?'border-color:#f2b632;color:#f2b632':''}">${e.retake?'↻ الإعادة مسموحة ✓':'↻ السماح بالإعادة'}</button><button class="s" onclick="shareExam('${e.id}')">📤 مشاركة</button><button class="s" onclick="delE('${e.id}')">حذف</button>${mx==e.id?e.qs.map((q,i)=>`<p class="mu">${i+1}. [${{tf:'صح/غلط',mcq:'اختياري',fill:'أكمل',essay:'مقالي'}[q.t]}] ${esc(q.q)} <button class="s" onclick="qi=${i};draw()">تعديل</button><button class="s" onclick="delQ(${i})">حذف</button></p>`).join(''):''}</div><hr>`).join('')||'<p class="mu">لسه مفيش</p>'}</div>`;
 if(tab==2)b=`<div class="c"><h3>${mi>=0?'تعديل':'إضافة'} مذكرة / فيديو</h3>${fld('mt','العنوان',M.title||'')}${fld('mu','الرابط (https)',M.url||'')}<select id="mg">${gs(M.grade)}</select><select id="mk"><option value="pdf">مذكرة PDF</option><option value="vid" ${M.k=='vid'?'selected':''}>فيديو</option></select><button onclick="saveM()">حفظ</button>${cx(mi,'mi=-1;draw()')}</div><div class="c">${S.mats.map((m,i)=>`<p>${esc(m.title)} · ${T.ar.g[m.grade]} <button onclick="mi=${i};draw()">تعديل</button><button class="s" onclick="S.mats.splice(${i},1);save('mats',S.mats);draw()">حذف</button></p>`).join('')||'<p class="mu">لسه مفيش</p>'}</div>`;
 if(tab==3)b=`<div class="c"><h3>${si>=0?'تعديل':'إضافة'} قسم في الصفحة الرئيسية</h3>${fld('ct','عنوان القسم',C.t||'')}${fld('cx','المحتوى',C.x||'',1)}<button onclick="saveC()">حفظ</button>${cx(si,'si=-1;draw()')}</div><div class="c">${(s.secs||[]).map((x,i)=>`<p>${esc(x.t)} <button onclick="si=${i};draw()">تعديل</button><button class="s" onclick="S.site.secs.splice(${i},1);save('site',S.site);draw()">حذف</button></p>`).join('')||'<p class="mu">لسه مفيش</p>'}</div>`;
-if(tab==4)b=`<div class="g st"><div class="c"><h2>${R.length}</h2>نتيجة</div><div class="c"><h2>${R.length?Math.round(R.reduce((a,r)=>a+r.score/r.total,0)/R.length*100):0}%</h2>المتوسط</div><div class="c"><h2>${new Set(R.map(r=>r.name)).size}</h2>طالب</div></div><div class="c"><div class="sc"><table><tr><th>الطالب</th><th>الامتحان</th><th>الدرجة</th><th>الوقت</th></tr>${R.slice().reverse().map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.exam)}</td><td>${r.score}/${r.total}</td><td>${esc(r.at)}</td></tr>`).join('')}</table></div></div>`;
+if(tab==4)b=`<div class="g st"><div class="c"><h2>${R.length}</h2>نتيجة</div><div class="c"><h2>${R.length?Math.round(R.reduce((a,r)=>a+r.score/r.total,0)/R.length*100):0}%</h2>المتوسط</div><div class="c"><h2>${new Set(R.map(r=>r.name)).size}</h2>طالب</div></div><div class="c"><div class="sc"><table><tr><th>الطالب</th><th>الامتحان</th><th>الدرجة</th><th>الوقت</th><th></th></tr>${R.slice().reverse().map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.exam)}</td><td>${r.score}/${r.total}</td><td>${esc(r.at)}</td><td><button class="s" onclick="delR('${r.id}')">حذف</button></td></tr>`).join('')}</table></div></div>`;
 return `<div class="hb2"><div><div class="hb2row"><h2><img class="mini" style="width:40px;height:40px" src="${LG}" alt="">⚙️ لوحة تحكم ${esc(s.name)}</h2><button type="button" class="shbtn" onclick="shareApp()" title="مشاركة التطبيق" aria-label="مشاركة التطبيق"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div><small>${S.exams.length} امتحان · ${S.mats.length} مذكرة · ${R.length} نتيجة</small></div><div><button class="s2" onclick="location.hash='#student'">معاينة موقع الطالب</button><button class="cta" onclick="adm=false;draw()">خروج</button></div></div><div class="pills">${TB.map((x,i)=>`<button class="${tab==i?'on':''}" onclick="tab=${i};draw()">${x}</button>`).join('')}</div><p id="tmsg" class="mu"></p>${b}`}
 async function saveS(){const s=S.site;s.name=v('n');s.nameEn=v('ne');s.subj=v('sj');s.exp=v('ex_');s.full=v('fu');s.edu=v('ed');s.eduEn=v('edE');s.post=v('po');s.postEn=v('poE');s.work=v('wk');s.workEn=v('wkE');s.bio=v('bi');s.bioEn=v('be');s.phone=v('ph');s.addr=v('ad');s.map=v('mp');Object.keys(s.links).forEach(k=>s.links[k]=v('l_'+k));[1,2,3].forEach(g=>s.sched[g]=v('sc'+g));s.news=v('nw');await save("site",s);draw()}
 const sv=()=>{save('exams',S.exams);draw();msg('تم الحفظ ✓')};
@@ -1559,6 +1559,26 @@ function dbSubmit(){
   const rec={id:r.id,sid:SID,sk:skFor(ex.id),name:r.name,exam:ex.title,examId:ex.id,grade:ex.grade,score:r.score,total:r.total,at:r.at,
     answers:(typeof ans!=='undefined'&&ans?ans.slice():[])};
   dbPut('results/'+ex.id+'/'+skFor(ex.id),rec);
+}
+async function delR(id){
+  if(!confirm('تحذف النتيجة دي نهائي؟'))return;
+  R=R.filter(function(x){return String(x.id)!=String(id)});
+  LS.s('results',R);
+  draw();
+  if(!dbOn())return;
+  try{
+    const g=await dbGet('results');
+    if(g.ok&&g.data){
+      const data=g.data;
+      for(const eid of Object.keys(data)){
+        const m=data[eid]||{};
+        for(const k of Object.keys(m)){
+          const x=m[k];
+          if(x&&String(x.id)===String(id)){try{await dbDel('results/'+eid+'/'+k)}catch(e){}}
+        }
+      }
+    }
+  }catch(e){}
 }
 async function dbLoadResults(){
   if(!dbOn())return;
